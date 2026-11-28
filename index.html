@@ -1,0 +1,666 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Apna Food Super Admin</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f1f5f9;color:#172033;font-family:Arial,sans-serif}
+header{background:#14254e;color:white;padding:16px}
+header h2{margin:0}header p{font-size:12px;color:#cbd5e1;margin:5px 0 0}
+.layout{display:flex;min-height:calc(100vh - 65px)}
+nav{width:205px;background:#101a35;padding:9px;flex-shrink:0}
+nav button{display:block;width:100%;text-align:left;background:none;color:#dbeafe;border:0;padding:11px;border-radius:7px;margin:2px 0}
+nav button.active,nav button:hover{background:#2b416e}
+main{padding:14px;width:100%;max-width:1250px;margin:auto}
+.page{display:none}.page.active{display:block}
+.panel,.card{background:white;padding:14px;border-radius:11px;margin:12px 0;box-shadow:0 2px 8px #00000008}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.card small{color:#64748b}.num{font-size:24px;font-weight:bold;color:#172554;margin-top:7px}
+h3{margin:5px 0 14px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:7px;margin:6px 0 12px;font-size:14px;background:white}
+label{font-size:13px;font-weight:bold;display:block;color:#334155}
+button{cursor:pointer}
+.btn{border:0;border-radius:7px;padding:10px 13px;background:#1d4ed8;color:white;margin:4px 2px}
+.green{background:#15803d}.red{background:#dc2626}.orange{background:#c2410c}.gray{background:#64748b}
+table{width:100%;border-collapse:collapse;min-width:550px;font-size:13px}
+th,td{padding:10px;border-bottom:1px solid #e2e8f0;text-align:left}
+th{background:#f1f5f9}
+.tablewrap{overflow:auto}
+.notice{background:#fff7ed;color:#9a3412;padding:12px;border-radius:8px;font-size:13px;line-height:1.5}
+.small{font-size:12px;color:#64748b}
+#login{position:fixed;inset:0;background:#101a35;z-index:20;display:flex;align-items:center;justify-content:center;padding:20px}
+.loginbox{background:white;padding:24px;border-radius:14px;width:100%;max-width:350px}
+.loginbox h2{margin-top:0}
+hr{border:0;border-top:1px solid #e2e8f0;margin:15px 0}
+footer{text-align:center;color:#64748b;font-size:12px;padding:20px}
+@media(max-width:650px){.layout{display:block}nav{width:100%;display:flex;overflow-x:auto;padding:6px}nav button{white-space:nowrap;width:auto;min-width:max-content}main{padding:10px}}
+</style>
+</head>
+<body>
+
+<div id="login">
+ <div class="loginbox">
+  <h2>🔐 Apna Food Admin</h2>
+  <p>Private Super Admin Login</p>
+  <label>Admin PIN</label>
+  <input id="loginPin" type="password" placeholder="PIN डालें">
+  <button class="btn" style="width:100%" onclick="login()">Login करें</button>
+  <p class="small">पहली बार Demo PIN: 1234</p>
+ </div>
+</div>
+
+<header>
+ <h2>🍔 Apna Food Super Admin</h2>
+ <p>Private Control Center | Branch + Franchise + Multi-City</p>
+</header>
+
+<div class="layout">
+<nav>
+<button class="active" onclick="page('dashboard',this)">🏠 Dashboard</button>
+<button onclick="page('apps',this)">📱 App Control</button>
+<button onclick="page('orders',this)">📦 Orders</button>
+<button onclick="page('branches',this)">🏢 My Branches</button>
+<button onclick="page('franchise',this)">🤝 Franchise</button>
+<button onclick="page('areas',this)">📍 City & Areas</button>
+<button onclick="page('restaurants',this)">🍽 Restaurants</button>
+<button onclick="page('riders',this)">🛵 Delivery Partners</button>
+<button onclick="page('customers',this)">👥 Customers</button>
+<button onclick="page('settings',this)">⚙️ Business Settings</button>
+<button onclick="page('support',this)">☎️ Emergency & Support</button>
+<button onclick="page('tickets',this)">📨 Complaints</button>
+<button onclick="page('updates',this)">🔄 App Updates</button>
+<button onclick="page('payments',this)">💰 Payments</button>
+<button onclick="page('offers',this)">🎁 Offers & Notice</button>
+<button onclick="page('reports',this)">📊 Reports</button>
+<button onclick="page('security',this)">🔐 Security</button>
+<button onclick="page('backup',this)">💾 Backup & Logs</button>
+</nav>
+
+<main>
+
+<section id="dashboard" class="page active">
+<h3>Super Admin Dashboard</h3>
+<div class="cards">
+<div class="card"><small>Total Orders</small><div class="num" id="nOrders">0</div></div>
+<div class="card"><small>My Branches</small><div class="num" id="nBranches">0</div></div>
+<div class="card"><small>Franchises</small><div class="num" id="nFranchise">0</div></div>
+<div class="card"><small>Restaurants</small><div class="num" id="nRestaurants">0</div></div>
+<div class="card"><small>Delivery Partners</small><div class="num" id="nRiders">0</div></div>
+<div class="card"><small>Customers</small><div class="num" id="nCustomers">0</div></div>
+<div class="card"><small>Pending Complaints</small><div class="num" id="nTickets">0</div></div>
+<div class="card"><small>Order Value</small><div class="num" id="nValue">₹0</div></div>
+</div>
+<div class="panel">
+<h3>App Status</h3>
+<p>Customer: <b id="dCustomer"></b></p>
+<p>Restaurant: <b id="dRestaurant"></b></p>
+<p>Delivery: <b id="dDelivery"></b></p>
+<p>Distance Limit: <b id="dDistance"></b></p>
+<p>Service Area: <b id="dArea"></b></p>
+</div>
+<div class="panel">
+<h3>Emergency Control</h3>
+<button class="btn red" onclick="emergency()">नए ऑर्डर बंद करें</button>
+<button class="btn green" onclick="restoreOrders()">ऑर्डर फिर चालू करें</button>
+</div>
+<div class="notice">यह अभी लोकल Admin Demo है। तीनों Public Apps से वास्तविक कनेक्शन के लिए साझा Backend जरूरी है।</div>
+</section>
+
+<section id="apps" class="page">
+<h3>तीनों Application का Control</h3>
+<div class="panel">
+<h3>Customer App</h3>
+<label>App Status</label>
+<select id="customerOn"><option value="on">चालू</option><option value="off">बंद</option></select>
+<label>नए Orders</label>
+<select id="newOrders"><option value="on">अनुमति दें</option><option value="off">बंद करें</option></select>
+</div>
+<div class="panel">
+<h3>Restaurant App</h3>
+<label>App Status</label>
+<select id="restaurantOn"><option value="on">चालू</option><option value="off">बंद</option></select>
+<label>नए Registration</label>
+<select id="restaurantReg"><option value="on">अनुमति दें</option><option value="off">बंद करें</option></select>
+</div>
+<div class="panel">
+<h3>Delivery App</h3>
+<label>App Status</label>
+<select id="deliveryOn"><option value="on">चालू</option><option value="off">बंद</option></select>
+<label>नए Registration</label>
+<select id="deliveryReg"><option value="on">अनुमति दें</option><option value="off">बंद करें</option></select>
+</div>
+<button class="btn green" onclick="saveApps()">सभी App Settings सेव करें</button>
+</section>
+
+<section id="orders" class="page">
+<h3>Order Management</h3>
+<div class="panel">
+<input id="oCustomer" placeholder="Customer का नाम">
+<input id="oRestaurant" placeholder="Restaurant का नाम">
+<input id="oAmount" type="number" placeholder="Order Amount ₹">
+<button class="btn" onclick="addOrder()">Demo Order जोड़ें</button>
+</div>
+<div class="panel"><div class="tablewrap"><table>
+<thead><tr><th>ID</th><th>Customer</th><th>Restaurant</th><th>Amount</th><th>Status</th><th>Action</th></tr></thead>
+<tbody id="orderRows"></tbody></table></div></div>
+</section>
+
+<section id="branches" class="page">
+<h3>अपनी Company Branch</h3>
+<div class="panel">
+<input id="branchName" placeholder="Branch का नाम">
+<input id="branchCity" placeholder="शहर / क्षेत्र">
+<input id="branchManager" placeholder="Branch Manager">
+<input id="branchPhone" placeholder="Manager मोबाइल">
+<button class="btn" onclick="addBranch()">अपनी Branch जोड़ें</button>
+</div>
+<div class="panel"><div class="tablewrap"><table>
+<thead><tr><th>ID</th><th>Name</th><th>City</th><th>Manager</th><th>Status</th><th>Action</th></tr></thead>
+<tbody id="branchRows"></tbody></table></div></div>
+</section>
+
+<section id="franchise" class="page">
+<h3>Franchise Management</h3>
+<div class="panel">
+<input id="frName" placeholder="Franchise Owner">
+<input id="frPhone" placeholder="मोबाइल नंबर">
+<input id="frCity" placeholder="शहर / क्षेत्र">
+<input id="frFee" type="number" placeholder="Joining Fee ₹">
+<input id="frCommission" type="number" placeholder="Commission %">
+<label>Franchise Type</label>
+<select id="frType"><option>Food Delivery</option><option>Multi Business</option></select>
+<button class="btn" onclick="addFranchise()">Franchise जोड़ें</button>
+</div>
+<div class="panel"><div class="tablewrap"><table>
+<thead><tr><th>ID</th><th>Owner</th><th>City</th><th>Fee</th><th>Commission</th><th>Status</th><th>Action</th></tr></thead>
+<tbody id="franchiseRows"></tbody></table></div></div>
+</section>
+
+<section id="areas" class="page">
+<h3>City & Service Area</h3>
+<div class="panel">
+<input id="areaName" placeholder="शहर / कस्बा">
+<input id="areaPin" placeholder="PIN Code">
+<label>Service Status</label>
+<select id="areaStatus"><option>Active</option><option>Coming Soon</option><option>Inactive</option></select>
+<button class="btn" onclick="addArea()">Area जोड़ें</button>
+</div>
+<div class="panel"><div class="tablewrap"><table>
+<thead><tr><th>ID</th><th>Area</th><th>PIN</th><th>Status</th><th>Action</th></tr></thead>
+<tbody id="areaRows"></tbody></table></div></div>
+</section>
+
+<section id="restaurants" class="page">
+<h3>Restaurant Management</h3>
+<div class="panel">
+<input id="restName" placeholder="Restaurant Name">
+<input id="restPhone" placeholder="Phone Number">
+<input id="restAddress" placeholder="पूरा पता">
+<button class="btn" onclick="addRestaurant()">Restaurant जोड़ें</button>
+</div>
+<div class="panel"><div class="tablewrap"><table>
+<thead><tr><th>Name</th><th>Phone</th><th>Address</th><th>Status</th><th>Action</th></tr></thead>
+<tbody id="restaurantRows"></tbody></table></div></div>
+</section>
+
+<section id="riders" class="page">
+<h3>Delivery Partner Management</h3>
+<div class="panel">
+<input id="riderName" placeholder="Partner Name">
+<input id="riderPhone" placeholder="Phone Number">
+<button class="btn" onclick="addRider()">Partner जोड़ें</button>
+</div>
+<div class="panel"><div class="tablewrap"><table>
+<thead><tr><th>Name</th><th>Phone</th><th>Status</th><th>Action</th></tr></thead>
+<tbody id="riderRows"></tbody></table></div></div>
+</section>
+
+<section id="customers" class="page">
+<h3>Customer Management</h3>
+<div class="panel">
+<input id="custName" placeholder="Customer Name">
+<input id="custPhone" placeholder="Phone Number">
+<button class="btn" onclick="addCustomer()">Customer जोड़ें</button>
+</div>
+<div class="panel"><div class="tablewrap"><table>
+<thead><tr><th>Name</th><th>Phone</th><th>Action</th></tr></thead>
+<tbody id="customerRows"></tbody></table></div></div>
+</section>
+
+<section id="settings" class="page">
+<h3>Business Settings</h3>
+<div class="panel">
+<h3>Restaurant Distance Limit</h3>
+<select id="distance">
+<option value="7">7 KM</option><option value="10">10 KM</option>
+<option value="15">15 KM</option><option value="25">25 KM</option>
+<option value="50">50 KM</option><option value="Unlimited">Unlimited</option>
+</select>
+</div>
+<div class="panel">
+<h3>Delivery Charges</h3>
+<label>पहले 2 KM ₹</label><input id="baseCharge" type="number">
+<label>हर अतिरिक्त KM ₹</label><input id="extraCharge" type="number">
+<label>Minimum Order ₹</label><input id="minOrder" type="number">
+</div>
+<div class="panel">
+<h3>Commission & Tax</h3>
+<label>Restaurant Commission %</label><input id="commission" type="number">
+<label>Tax / GST % (यदि लागू हो)</label><input id="tax" type="number">
+<label>Delivery Partner की प्रति Order कमाई ₹</label><input id="riderPay" type="number">
+</div>
+<div class="panel">
+<h3>Business Information</h3>
+<label>Business Name</label><input id="businessName" value="Apna Food">
+<label>मुख्य Service Area</label><input id="serviceArea" placeholder="Biraul, Darbhanga">
+<label>Business Email</label><input id="businessEmail" type="email">
+</div>
+<button class="btn green" onclick="saveSettings()">Settings सेव करें</button>
+</section>
+
+<section id="support" class="page">
+<h3>Emergency & Customer Support</h3>
+<div class="panel">
+<h3>Emergency Contact Numbers</h3>
+<label>Customer Emergency Number</label><input id="emCustomer" placeholder="मोबाइल नंबर">
+<label>Restaurant Emergency Number</label><input id="emRestaurant" placeholder="मोबाइल नंबर">
+<label>Delivery Partner Emergency Number</label><input id="emRider" placeholder="मोबाइल नंबर">
+<label>Admin Emergency Number</label><input id="emAdmin" placeholder="मोबाइल नंबर">
+</div>
+<div class="panel">
+<h3>Customer Support</h3>
+<label>Customer Care Number</label><input id="supportPhone" placeholder="मोबाइल नंबर">
+<label>WhatsApp Support Number</label><input id="whatsapp" placeholder="देश कोड सहित नंबर, जैसे 91XXXXXXXXXX">
+<label>Support Email</label><input id="supportEmail" type="email" placeholder="ईमेल">
+<label>Support Timing</label><input id="supportTiming" placeholder="जैसे सुबह 9 से रात 10 बजे">
+<label>Support Message</label><textarea id="supportMessage" rows="3" placeholder="ग्राहकों के लिए सहायता संदेश"></textarea>
+<button class="btn green" onclick="saveSupport()">Support Settings सेव करें</button>
+</div>
+<div class="panel">
+<h3>Quick Contact Test</h3>
+<button class="btn" onclick="callSupport()">Customer Care Call</button>
+<button class="btn green" onclick="openWhatsApp()">WhatsApp खोलें</button>
+</div>
+</section>
+
+<section id="tickets" class="page">
+<h3>Complaints Management</h3>
+<div class="panel">
+<input id="ticketName" placeholder="शिकायत करने वाले का नाम">
+<input id="ticketPhone" placeholder="मोबाइल नंबर">
+<label>शिकायत का प्रकार</label>
+<select id="ticketType"><option>Order Complaint</option><option>Payment Complaint</option><option>Refund Request</option><option>Restaurant Complaint</option><option>Delivery Complaint</option><option>Other</option></select>
+<textarea id="ticketDetail" rows="3" placeholder="शिकायत का विवरण"></textarea>
+<button class="btn" onclick="addTicket()">शिकायत जोड़ें</button>
+</div>
+<div class="panel"><div class="tablewrap"><table>
+<thead><tr><th>ID</th><th>Name</th><th>Phone</th><th>Type</th><th>Details</th><th>Status</th><th>Action</th></tr></thead>
+<tbody id="ticketRows"></tbody></table></div></div>
+</section>
+
+<section id="updates" class="page">
+<h3>App Update Management</h3>
+<p class="small">हर ऐप के लिए Version और Update Link यहाँ दर्ज करें।</p>
+<div id="updateForms"></div>
+<button class="btn green" onclick="saveUpdates()">सभी Update Settings सेव करें</button>
+</section>
+
+<section id="payments" class="page">
+<h3>Wallet & Settlement</h3>
+<div class="panel">
+<label>Settlement Time</label>
+<select id="settlementTime"><option>रात 12 बजे</option><option>Daily</option><option>Weekly</option><option>Manual</option></select>
+<label>Settlement चालू / बंद</label>
+<select id="settlementOn"><option value="on">चालू</option><option value="off">बंद</option></select>
+<button class="btn" onclick="saveSettlement()">सेव करें</button>
+<hr>
+<p>वास्तविक बैंक भुगतान के लिए Payment Gateway और Payout Integration जरूरी है।</p>
+<button class="btn orange" onclick="settlementDemo()">Demo Settlement Mark करें</button>
+<p id="settlementResult"></p>
+</div>
+<div class="panel">
+<h3>Payment Records</h3>
+<input id="payName" placeholder="किसको भुगतान">
+<input id="payAmount" type="number" placeholder="Amount ₹">
+<input id="payNote" placeholder="Payment का कारण">
+<button class="btn" onclick="addPayment()">Record जोड़ें</button>
+<div id="paymentRows"></div>
+</div>
+</section>
+
+<section id="offers" class="page">
+<h3>Offers & Notifications</h3>
+<div class="panel">
+<input id="offerTitle" placeholder="Offer का नाम">
+<input id="offerCode" placeholder="Coupon Code">
+<input id="offerDiscount" type="number" placeholder="Discount ₹">
+<button class="btn" onclick="saveOffer()">Offer सेव करें</button>
+<p id="offerResult"></p>
+</div>
+<div class="panel">
+<h3>Announcement / Notice</h3>
+<textarea id="noticeText" rows="4" placeholder="सभी के लिए सूचना"></textarea>
+<button class="btn" onclick="saveNotice()">Notice सेव करें</button>
+<p id="noticeResult"></p>
+</div>
+</section>
+
+<section id="reports" class="page">
+<h3>Business Reports</h3>
+<div class="cards">
+<div class="card"><small>Total Order Value</small><div class="num" id="reportValue">₹0</div></div>
+<div class="card"><small>Completed Orders</small><div class="num" id="reportComplete">0</div></div>
+<div class="card"><small>Cancelled Orders</small><div class="num" id="reportCancel">0</div></div>
+<div class="card"><small>Franchise Count</small><div class="num" id="reportFranchise">0</div></div>
+</div>
+<div class="panel">
+<h3>Business Summary</h3>
+<p id="reportSummary"></p>
+</div>
+</section>
+
+<section id="security" class="page">
+<h3>Admin Security</h3>
+<div class="panel">
+<h3>Change Admin PIN</h3>
+<label>पुराना PIN</label><input id="oldPin" type="password">
+<label>नया PIN</label><input id="newPin" type="password">
+<label>नया PIN दोबारा</label><input id="confirmPin" type="password">
+<button class="btn green" onclick="changePin()">PIN बदलें</button>
+</div>
+<div class="panel">
+<h3>Admin Session</h3>
+<button class="btn red" onclick="logout()">Logout</button>
+</div>
+<div class="notice">यह PIN केवल लोकल Demo सुरक्षा है। असली Admin सुरक्षा के लिए Server Authentication, सुरक्षित Password Hashing और Role Permissions जरूरी हैं।</div>
+</section>
+
+<section id="backup" class="page">
+<h3>Backup & Activity Logs</h3>
+<div class="panel">
+<h3>Data Backup</h3>
+<button class="btn green" onclick="backup()">Backup Download करें</button>
+<label>Backup File Restore करें</label>
+<input id="restoreFile" type="file" accept=".json,application/json">
+<button class="btn" onclick="restore()">Restore Data</button>
+</div>
+<div class="panel">
+<h3>Activity Log</h3>
+<button class="btn gray" onclick="clearLogs()">Logs साफ करें</button>
+<div id="logs"></div>
+</div>
+</section>
+
+<footer>Apna Food © Private Super Admin | Future Expansion Platform</footer>
+</main>
+</div>
+
+<script>
+const KEY="apna_food_super_admin_v1";
+let data={};
+const defaults={
+ pin:"1234",
+ apps:{customerOn:"on",newOrders:"on",restaurantOn:"on",restaurantReg:"on",deliveryOn:"on",deliveryReg:"on"},
+ settings:{distance:"7",baseCharge:20,extraCharge:5,minOrder:0,commission:10,tax:0,riderPay:25,businessName:"Apna Food",serviceArea:"Biraul, Darbhanga",businessEmail:""},
+ support:{emCustomer:"",emRestaurant:"",emRider:"",emAdmin:"",supportPhone:"",whatsapp:"",supportEmail:"",supportTiming:"",supportMessage:""},
+ orders:[],branches:[],franchises:[],areas:[],restaurants:[],riders:[],customers:[],tickets:[],payments:[],
+ updates:{},offer:{},notice:"",settlement:{time:"रात 12 बजे",on:"on"},
+ logs:[]
+};
+function load(){
+ try{data=JSON.parse(localStorage.getItem(KEY))||structuredClone(defaults)}
+ catch(e){data=JSON.parse(JSON.stringify(defaults))}
+ for(const k in defaults)if(data[k]===undefined)data[k]=JSON.parse(JSON.stringify(defaults[k]));
+}
+function save(){localStorage.setItem(KEY,JSON.stringify(data))}
+function log(msg){data.logs.unshift(new Date().toLocaleString("hi-IN")+" - "+msg);data.logs=data.logs.slice(0,100);save();renderLogs()}
+function val(id){return document.getElementById(id).value.trim()}
+function set(id,v){let el=document.getElementById(id);if(el&&v!==undefined&&v!==null)el.value=v}
+function safe(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function money(n){return "₹"+Number(n||0).toLocaleString("en-IN")}
+function page(id,btn){
+ document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+ document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));
+ if(btn)btn.classList.add("active");
+}
+function login(){
+ if(val("loginPin")===data.pin){
+ document.getElementById("login").style.display="none";
+ log("Admin Login");
+ render();loadForms();
+ }else alert("गलत PIN। फिर से कोशिश करें।");
+}
+function logout(){document.getElementById("login").style.display="flex";set("loginPin","");}
+function emergency(){
+ if(!confirm("क्या सभी नए ऑर्डर बंद करने हैं?"))return;
+ data.apps.newOrders="off";saveApps();log("Emergency: नए ऑर्डर बंद किए गए");
+}
+function restoreOrders(){
+ data.apps.newOrders="on";saveApps();log("नए ऑर्डर फिर चालू किए गए");
+}
+function saveApps(){
+ ["customerOn","newOrders","restaurantOn","restaurantReg","deliveryOn","deliveryReg"].forEach(k=>data.apps[k]=val(k));
+ save();log("App Control Settings बदली गईं");render();
+ alert("App Settings सेव हो गईं। वास्तविक ऐप पर लागू करने के लिए Backend चाहिए।");
+}
+function saveSettings(){
+ ["distance","baseCharge","extraCharge","minOrder","commission","tax","riderPay","businessName","serviceArea","businessEmail"].forEach(k=>data.settings[k]=val(k));
+ save();log("Business Settings बदली गईं");render();alert("Settings सेव हो गईं।");
+}
+function saveSupport(){
+ ["emCustomer","emRestaurant","emRider","emAdmin","supportPhone","whatsapp","supportEmail","supportTiming","supportMessage"].forEach(k=>data.support[k]=val(k));
+ save();log("Emergency और Support Settings सेव की गईं");alert("Support Settings सेव हो गईं।");
+}
+function saveSettlement(){
+ data.settlement={time:val("settlementTime"),on:val("settlementOn")};
+ save();log("Settlement Settings बदली गईं");alert("Settlement Settings सेव हो गईं।");
+}
+function settlementDemo(){
+ document.getElementById("settlementResult").textContent="Demo Settlement Marked: "+new Date().toLocaleString();
+ log("Demo Settlement Mark किया गया");
+}
+function addOrder(){
+ let c=val("oCustomer"),r=val("oRestaurant"),a=Number(val("oAmount"));
+ if(!c||!r||a<=0)return alert("सभी जानकारी सही भरें।");
+ data.orders.push({id:"AF-ORD-"+Date.now(),customer:c,restaurant:r,amount:a,status:"Pending"});
+ ["oCustomer","oRestaurant","oAmount"].forEach(x=>set(x,""));
+ save();log("Demo Order जोड़ा गया");render();
+}
+function addBranch(){
+ let n=val("branchName"),c=val("branchCity");
+ if(!n||!c)return alert("Branch Name और City भरें");
+ data.branches.push({id:"AF-BR-"+Date.now(),name:n,city:c,manager:val("branchManager"),phone:val("branchPhone"),status:"Active"});
+ ["branchName","branchCity","branchManager","branchPhone"].forEach(x=>set(x,""));
+ save();log("नई Branch जोड़ी गई");render();
+}
+function addFranchise(){
+ let n=val("frName"),c=val("frCity");
+ if(!n||!c)return alert("Owner और City भरें");
+ data.franchises.push({id:"AF-FR-"+Date.now(),name:n,phone:val("frPhone"),city:c,fee:Number(val("frFee")),commission:Number(val("frCommission")),type:val("frType"),status:"Pending"});
+ ["frName","frPhone","frCity","frFee","frCommission"].forEach(x=>set(x,""));
+ save();log("Franchise आवेदन जोड़ा गया");render();
+}
+function addArea(){
+ let n=val("areaName");if(!n)return alert("Area का नाम भरें");
+ data.areas.push({id:"AF-AREA-"+Date.now(),name:n,pin:val("areaPin"),status:val("areaStatus")});
+ set("areaName","");set("areaPin","");
+ save();log("Service Area जोड़ा गया");render();
+}
+function addRestaurant(){
+ let n=val("restName");if(!n)return alert("Restaurant का नाम भरें");
+ data.restaurants.push({name:n,phone:val("restPhone"),address:val("restAddress"),status:"Pending"});
+ ["restName","restPhone","restAddress"].forEach(x=>set(x,""));
+ save();log("Restaurant जोड़ा गया");render();
+}
+function addRider(){
+ let n=val("riderName");if(!n)return alert("नाम भरें");
+ data.riders.push({name:n,phone:val("riderPhone"),status:"Pending"});
+ set("riderName","");set("riderPhone","");
+ save();log("Delivery Partner जोड़ा गया");render();
+}
+function addCustomer(){
+ let n=val("custName");if(!n)return alert("नाम भरें");
+ data.customers.push({name:n,phone:val("custPhone")});
+ set("custName","");set("custPhone","");
+ save();log("Customer जोड़ा गया");render();
+}
+function addTicket(){
+ let n=val("ticketName"),d=val("ticketDetail");
+ if(!n||!d)return alert("नाम और शिकायत भरें");
+ data.tickets.push({id:"AF-TK-"+Date.now(),name:n,phone:val("ticketPhone"),type:val("ticketType"),detail:d,status:"Pending"});
+ ["ticketName","ticketPhone","ticketDetail"].forEach(x=>set(x,""));
+ save();log("नई शिकायत दर्ज हुई");render();
+}
+function saveUpdates(){
+ ["Customer","Restaurant","Delivery"].forEach(name=>{
+ let key=name.toLowerCase();
+ data.updates[key]={
+ version:val("v_"+key),link:val("l_"+key),message:val("m_"+key),force:val("f_"+key)
+ };
+ });
+ save();log("App Update Settings सेव की गईं");
+ alert("Update Settings सेव हुईं। नया ऐप कोड अलग से Build और Host करना होगा।");
+}
+function saveOffer(){
+ data.offer={title:val("offerTitle"),code:val("offerCode"),discount:val("offerDiscount")};
+ save();log("Offer सेव किया गया");render();
+}
+function saveNotice(){
+ data.notice=val("noticeText");save();log("Announcement सेव किया गया");
+ set("noticeResult","Notice सेव हो गया।");
+}
+function addPayment(){
+ let n=val("payName"),a=Number(val("payAmount"));
+ if(!n||a<=0)return alert("नाम और सही राशि भरें");
+ data.payments.push({name:n,amount:a,note:val("payNote"),date:new Date().toLocaleString()});
+ ["payName","payAmount","payNote"].forEach(x=>set(x,""));
+ save();log("Payment Record जोड़ा गया");render();
+}
+function changePin(){
+ if(val("oldPin")!==data.pin)return alert("पुराना PIN गलत है");
+ if(val("newPin").length<4)return alert("कम से कम 4 अंक का PIN रखें");
+ if(val("newPin")!==val("confirmPin"))return alert("दोनों PIN एक जैसे नहीं हैं");
+ data.pin=val("newPin");save();log("Admin PIN बदला गया");
+ ["oldPin","newPin","confirmPin"].forEach(x=>set(x,""));
+ alert("नया PIN सेव हो गया");
+}
+function actionItem(list,index,action){
+ let item=data[list][index];
+ if(!item)return;
+ if(action==="delete"){
+ if(!confirm("क्या इसे हटाना है?"))return;
+ data[list].splice(index,1);
+ }else if(action==="toggle"){
+ item.status=item.status==="Active"?"Inactive":"Active";
+ }else if(action==="approve"){
+ item.status="Active";
+ }else if(action==="reject"){
+ item.status="Rejected";
+ }else if(action==="next"){
+ item.status=item.status==="Pending"?"Accepted":item.status==="Accepted"?"Picked Up":item.status==="Picked Up"?"Delivered":"Delivered";
+ }else if(action==="resolve"){
+ item.status="Resolved";
+ }else if(action==="cancel"){
+ item.status="Cancelled";
+ }
+ save();log(list+" में बदलाव किया गया");render();
+}
+function rowButtons(list,i,kind){
+ if(kind==="order")return `<button class="btn" onclick="actionItem('${list}',${i},'next')">Next Status</button><button class="btn red" onclick="actionItem('${list}',${i},'cancel')">Cancel</button>`;
+ if(kind==="ticket")return `<button class="btn green" onclick="actionItem('${list}',${i},'resolve')">Resolve</button>`;
+ if(kind==="approval")return `<button class="btn green" onclick="actionItem('${list}',${i},'approve')">Approve</button><button class="btn red" onclick="actionItem('${list}',${i},'reject')">Reject</button>`;
+ return `<button class="btn gray" onclick="actionItem('${list}',${i},'delete')">Delete</button><button class="btn" onclick="actionItem('${list}',${i},'toggle')">Toggle</button>`;
+}
+function tableRows(id,html){document.getElementById(id).innerHTML=html||'<tr><td colspan="8">अभी कोई रिकॉर्ड नहीं है।</td></tr>'}
+function render(){
+ let sum=data.orders.reduce((a,o)=>a+Number(o.amount||0),0);
+ const count=id=>document.getElementById(id);
+ count("nOrders").textContent=data.orders.length;
+ count("nBranches").textContent=data.branches.length;
+ count("nFranchise").textContent=data.franchises.length;
+ count("nRestaurants").textContent=data.restaurants.length;
+ count("nRiders").textContent=data.riders.length;
+ count("nCustomers").textContent=data.customers.length;
+ count("nTickets").textContent=data.tickets.filter(x=>x.status==="Pending").length;
+ count("nValue").textContent=money(sum);
+ count("dCustomer").textContent=data.apps.customerOn;
+ count("dRestaurant").textContent=data.apps.restaurantOn;
+ count("dDelivery").textContent=data.apps.deliveryOn;
+ count("dDistance").textContent=data.settings.distance+" KM";
+ count("dArea").textContent=data.settings.serviceArea;
+ count("reportValue").textContent=money(sum);
+ count("reportComplete").textContent=data.orders.filter(x=>x.status==="Delivered").length;
+ count("reportCancel").textContent=data.orders.filter(x=>x.status==="Cancelled").length;
+ count("reportFranchise").textContent=data.franchises.length;
+ count("reportSummary").textContent="कुल "+data.orders.length+" Orders, कुल Order Value "+money(sum)+", कुल Branch "+data.branches.length+" और Franchise "+data.franchises.length;
+ tableRows("orderRows",data.orders.map((x,i)=>`<tr><td>${safe(x.id)}</td><td>${safe(x.customer)}</td><td>${safe(x.restaurant)}</td><td>${money(x.amount)}</td><td>${safe(x.status)}</td><td>${rowButtons("orders",i,"order")}</td></tr>`).join(""));
+ tableRows("branchRows",data.branches.map((x,i)=>`<tr><td>${safe(x.id)}</td><td>${safe(x.name)}</td><td>${safe(x.city)}</td><td>${safe(x.manager)}</td><td>${safe(x.status)}</td><td>${rowButtons("branches",i)}</td></tr>`).join(""));
+ tableRows("franchiseRows",data.franchises.map((x,i)=>`<tr><td>${safe(x.id)}</td><td>${safe(x.name)}</td><td>${safe(x.city)}</td><td>${money(x.fee)}</td><td>${safe(x.commission)}%</td><td>${safe(x.status)}</td><td>${rowButtons("franchises",i,"approval")}</td></tr>`).join(""));
+ tableRows("areaRows",data.areas.map((x,i)=>`<tr><td>${safe(x.id)}</td><td>${safe(x.name)}</td><td>${safe(x.pin)}</td><td>${safe(x.status)}</td><td>${rowButtons("areas",i)}</td></tr>`).join(""));
+ tableRows("restaurantRows",data.restaurants.map((x,i)=>`<tr><td>${safe(x.name)}</td><td>${safe(x.phone)}</td><td>${safe(x.address)}</td><td>${safe(x.status)}</td><td>${rowButtons("restaurants",i,"approval")}</td></tr>`).join(""));
+ tableRows("riderRows",data.riders.map((x,i)=>`<tr><td>${safe(x.name)}</td><td>${safe(x.phone)}</td><td>${safe(x.status)}</td><td>${rowButtons("riders",i,"approval")}</td></tr>`).join(""));
+ tableRows("customerRows",data.customers.map((x,i)=>`<tr><td>${safe(x.name)}</td><td>${safe(x.phone)}</td><td>${rowButtons("customers",i)}</td></tr>`).join(""));
+ tableRows("ticketRows",data.tickets.map((x,i)=>`<tr><td>${safe(x.id)}</td><td>${safe(x.name)}</td><td>${safe(x.phone)}</td><td>${safe(x.type)}</td><td>${safe(x.detail)}</td><td>${safe(x.status)}</td><td>${rowButtons("tickets",i,"ticket")}</td></tr>`).join(""));
+ document.getElementById("paymentRows").innerHTML=data.payments.map(x=>`<p>${safe(x.name)} — ${money(x.amount)} — ${safe(x.note)} <small>${safe(x.date)}</small></p>`).join("")||"अभी कोई रिकॉर्ड नहीं।";
+ document.getElementById("offerResult").textContent=data.offer.title?data.offer.title+" | Code: "+data.offer.code+" | Discount: ₹"+data.offer.discount:"अभी कोई ऑफर नहीं।";
+ document.getElementById("noticeResult").textContent=data.notice;
+ renderLogs();
+}
+function loadForms(){
+ Object.keys(data.apps).forEach(k=>set(k,data.apps[k]));
+ Object.keys(data.settings).forEach(k=>set(k,data.settings[k]));
+ Object.keys(data.support).forEach(k=>set(k,data.support[k]));
+ set("settlementTime",data.settlement.time);set("settlementOn",data.settlement.on);
+ set("offerTitle",data.offer.title);set("offerCode",data.offer.code);set("offerDiscount",data.offer.discount);
+ set("noticeText",data.notice);
+ document.getElementById("updateForms").innerHTML=["Customer","Restaurant","Delivery"].map(name=>{
+ let k=name.toLowerCase(),u=data.updates[k]||{};
+ return `<div class="panel"><h3>${name} App Update</h3><label>Version</label><input id="v_${k}" value="${safe(u.version||"1.0.0")}" placeholder="1.0.0"><label>Update Link</label><input id="l_${k}" value="${safe(u.link||"")}" placeholder="https://..."><label>Update Message</label><textarea id="m_${k}" rows="2">${safe(u.message||"")}</textarea><label>Force Update</label><select id="f_${k}"><option value="no" ${u.force==="no"||!u.force?"selected":""}>नहीं</option><option value="yes" ${u.force==="yes"?"selected":""}>हाँ</option></select></div>`;
+ }).join("");
+}
+function callSupport(){
+ let n=data.support.supportPhone;
+ if(!n)return alert("पहले Customer Care Number सेव करें");
+ location.href="tel:"+n;
+}
+function openWhatsApp(){
+ let n=data.support.whatsapp;
+ if(!n)return alert("पहले WhatsApp नंबर सेव करें");
+ window.open("https://wa.me/"+n,"_blank");
+}
+function backup(){
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="Apna-Food-Backup.json";a.click();URL.revokeObjectURL(a.href);
+ log("Backup Download किया गया");
+}
+function restore(){
+ const f=document.getElementById("restoreFile").files[0];
+ if(!f)return alert("पहले Backup File चुनें");
+ const reader=new FileReader();
+ reader.onload=()=>{
+ try{
+ const d=JSON.parse(reader.result);
+ if(!d||!d.apps||!d.settings)throw new Error("Invalid");
+ if(!confirm("पुराना डेटा बदलकर Backup Restore करना है?"))return;
+ data=d;save();loadForms();render();log("Backup Restore किया गया");alert("Backup Restore हो गया");
+ }catch(e){alert("यह सही Apna Food Backup फाइल नहीं है");}
+ };
+ reader.readAsText(f);
+}
+function renderLogs(){
+ let el=document.getElementById("logs");
+ if(el)el.innerHTML=data.logs.map(x=>`<p class="small">${safe(x)}</p>`).join("")||"अभी कोई Activity नहीं।";
+}
+function clearLogs(){
+ if(!confirm("सभी Logs साफ करें?"))return;
+ data.logs=[];save();renderLogs();
+}
+load();
+if(!sessionStorage.getItem("apna_admin_session")){}
+</script>
+</body>
+</html>
